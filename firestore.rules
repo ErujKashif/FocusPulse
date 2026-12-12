@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // User profile & leaderboard read access (authenticated users can read leaderboard stats,
+    // but only the owner can create/update their own profile).
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.totalXp is int
+        && request.resource.data.totalMinutes is int
+        && request.resource.data.totalSessions is int;
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+
+      // Focus sessions: immutable once written (enforces No Repeated XP at security layer).
+      match /sessions/{sessionId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && !exists(/databases/$(database)/documents/users/$(uid)/sessions/$(sessionId))
+          && request.resource.data.uid == uid
+          && request.resource.data.sessionId == sessionId
+          && request.resource.data.targetMinutes is int
+          && request.resource.data.targetMinutes >= 1
+          && request.resource.data.actualSeconds >= request.resource.data.targetMinutes * 60
+          && request.resource.data.xpEarned == request.resource.data.targetMinutes * 10;
+        allow update, delete: if false;
+      }
+
+      // Offline-synced saved study places: strictly owner-scoped.
+      match /favourites/{placeId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Study places metadata & community reviews
+    match /places/{placeId} {
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn();
+      allow delete: if false;
+
+      match /reviews/{reviewId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn()
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.placeId == placeId
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment is string
+          && request.resource.data.comment.size() >= 5
+          && request.resource.data.comment.size() <= 1000;
+        allow update, delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+  }
+}

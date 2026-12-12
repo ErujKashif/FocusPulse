@@ -1,0 +1,49 @@
+{
+  "project_info": {
+    "project_number": "357139332183",
+    "firebase_url": "https://cite-project-1d5c5-default-rtdb.firebaseio.com",
+    "project_id": "cite-project-1d5c5",
+    "storage_bucket": "cite-project-1d5c5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:357139332183:android:e2df749e0993ee0e2af712",
+        "android_client_info": {
+          "package_name": "com.company.CITEproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtNfcSq-1i5O469OM9R_wy-ClfWbRFlIc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:357139332183:android:e083d9b45c8d1d572af712",
+        "android_client_info": {
+          "package_name": "com.example.fproject"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtNfcSq-1i5O469OM9R_wy-ClfWbRFlIc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
